@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Linux Agent</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🤖 AI Linux Agent</h1>
+            <div class="status-indicator">
+                <span id="status-dot" class="status-dot"></span>
+                <span id="status-text">Checking...</span>
+            </div>
+        </header>
+
+        <main>
+            <div class="input-section">
+                <div class="input-wrapper">
+                    <textarea 
+                        id="prompt-input" 
+                        placeholder="Enter your command or question..."
+                        rows="3"
+                    ></textarea>
+                    <div class="input-controls">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="sudo-checkbox">
+                            <span>Allow sudo operations</span>
+                        </label>
+                        <div class="button-group">
+                            <button id="voice-btn" class="btn btn-secondary" title="Voice input (coming soon)" disabled>
+                                🎤 Voice
+                            </button>
+                            <button id="submit-btn" class="btn btn-primary">
+                                ▶ Execute
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="response-section">
+                <div class="section-header">
+                    <h2>Response</h2>
+                    <button id="clear-btn" class="btn btn-small">Clear</button>
+                </div>
+                <div id="response-container" class="response-container">
+                    <div class="empty-state">
+                        <p>👋 Welcome! Enter a command above to get started.</p>
+                        <p class="examples">
+                            <strong>Try:</strong><br>
+                            • "List files in my home directory"<br>
+                            • "What's my system information?"<br>
+                            • "Search for Python files in /tmp"<br>
+                            • "Open Firefox with google.com"
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="execution-log">
+                <div class="section-header">
+                    <h2>Execution Log</h2>
+                    <span id="iteration-count" class="badge"></span>
+                </div>
+                <div id="log-container" class="log-container"></div>
+            </div>
+
+            <div class="history-section">
+                <div class="section-header">
+                    <h2>Recent Tasks</h2>
+                    <button id="refresh-history-btn" class="btn btn-small">Refresh</button>
+                </div>
+                <div id="history-container" class="history-container"></div>
+            </div>
+        </main>
+
+        <footer>
+            <p>AI Linux Agent v1.0.0 | 
+                <a href="http://localhost:8000/docs" target="_blank">API Docs</a> | 
+                <span id="tools-count">Tools: Loading...</span>
+            </p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

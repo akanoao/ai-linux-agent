@@ -1,0 +1,19 @@
+[Unit]
+Description=AI Linux Agent Service
+After=network.target
+
+[Service]
+Type=simple
+User=%i
+WorkingDirectory=/home/%i/ai-linux-agent
+ExecStart=/usr/bin/python3 -m runtime.main
+Restart=on-failure
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+
+# Environment variables
+Environment="PYTHONUNBUFFERED=1"
+
+[Install]
+WantedBy=default.target

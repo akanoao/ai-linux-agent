@@ -1,0 +1,4 @@
+# Optional dependencies for voice features
+# Install only if you need STT/TTS
+faster-whisper==0.10.0
+piper-tts==1.2.0
