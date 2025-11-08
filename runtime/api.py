@@ -1,11 +1,13 @@
 """FastAPI server for the AI agent."""
 from fastapi import FastAPI, HTTPException, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse
+from fastapi.responses import StreamingResponse, FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from typing import Optional, List, Dict, Any
 import asyncio
 import json
+from pathlib import Path
 
 from .llm.client import LLMClient
 from .policy.guard import PolicyGuard
@@ -82,12 +84,9 @@ async def shutdown_event():
 
 @app.get("/")
 async def root():
-    """Root endpoint."""
-    return {
-        "name": "AI Linux Agent",
-        "version": "1.0.0",
-        "status": "running"
-    }
+    """Root endpoint - redirect to Web UI."""
+    from fastapi.responses import RedirectResponse
+    return RedirectResponse(url="/webui/index.html")
 
 
 @app.get("/health")
@@ -281,6 +280,12 @@ async def stream_events():
         event_generator(),
         media_type="text/event-stream"
     )
+
+
+# Mount static files for Web UI (must be at the end, after all routes)
+webui_path = Path(__file__).parent.parent / "webui"
+if webui_path.exists():
+    app.mount("/webui", StaticFiles(directory=str(webui_path)), name="webui")
 
 
 if __name__ == "__main__":

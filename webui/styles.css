@@ -47,6 +47,7 @@ h1 {
     font-size: 2rem;
     font-weight: 700;
     background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+    background-clip: text;
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
 }
@@ -400,4 +401,20 @@ footer a:hover {
     .btn {
         flex: 1;
     }
+}
+
+/* Pulse animation for recording */
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.8;
+        transform: scale(1.05);
+    }
+}
+
+.btn-secondary.recording {
+    animation: pulse 1.5s infinite;
 }

@@ -15,6 +15,12 @@ class TextToSpeech:
         Args:
             voice_model: Path to piper voice model (optional)
         """
+        # Use default voice model if not specified
+        if voice_model is None:
+            default_model = os.path.expanduser("~/.local/share/piper/voices/en_US-lessac-medium.onnx")
+            if os.path.exists(default_model):
+                voice_model = default_model
+        
         self.voice_model = voice_model
         self.piper_path = self._find_piper()
     

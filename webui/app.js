@@ -18,6 +18,9 @@ const refreshHistoryBtn = document.getElementById('refresh-history-btn');
 
 // State
 let isProcessing = false;
+let mediaRecorder = null;
+let audioChunks = [];
+let isRecording = false;
 
 // Initialize
 document.addEventListener('DOMContentLoaded', () => {
@@ -29,6 +32,7 @@ document.addEventListener('DOMContentLoaded', () => {
     submitBtn.addEventListener('click', handleSubmit);
     clearBtn.addEventListener('click', clearResponse);
     refreshHistoryBtn.addEventListener('click', loadHistory);
+    voiceBtn.addEventListener('click', handleVoiceInput);
     
     // Allow Enter to submit (Shift+Enter for new line)
     promptInput.addEventListener('keydown', (e) => {
@@ -269,4 +273,131 @@ function formatDate(dateString) {
     if (diffDays < 7) return `${diffDays}d ago`;
     
     return date.toLocaleDateString();
+}
+
+// Handle voice input - toggle recording
+async function handleVoiceInput() {
+    if (isProcessing) {
+        alert('Please wait for the current task to complete');
+        return;
+    }
+    
+    if (!isRecording) {
+        // Start recording
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            
+            // Create MediaRecorder
+            mediaRecorder = new MediaRecorder(stream);
+            audioChunks = [];
+            
+            mediaRecorder.ondataavailable = (event) => {
+                if (event.data.size > 0) {
+                    audioChunks.push(event.data);
+                }
+            };
+            
+            mediaRecorder.onstop = async () => {
+                // Create audio blob
+                const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                
+                // Send to server
+                await sendVoiceToServer(audioBlob);
+                
+                // Stop all tracks
+                stream.getTracks().forEach(track => track.stop());
+            };
+            
+            // Start recording
+            mediaRecorder.start();
+            isRecording = true;
+            
+            // Update button
+            voiceBtn.textContent = '⏹️ Stop';
+            voiceBtn.classList.add('recording');
+            voiceBtn.style.background = '#ef4444';
+            voiceBtn.style.animation = 'pulse 1.5s infinite';
+            
+        } catch (error) {
+            console.error('Microphone error:', error);
+            alert('Could not access microphone. Please check permissions.\n\nError: ' + error.message);
+        }
+    } else {
+        // Stop recording
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+            mediaRecorder.stop();
+        }
+        isRecording = false;
+        
+        // Reset button
+        voiceBtn.textContent = '🎤 Voice';
+        voiceBtn.classList.remove('recording');
+        voiceBtn.style.background = '';
+        voiceBtn.style.animation = '';
+    }
+}
+
+// Send voice audio to server
+async function sendVoiceToServer(audioBlob) {
+    isProcessing = true;
+    submitBtn.disabled = true;
+    voiceBtn.disabled = true;
+    submitBtn.textContent = '⏳ Processing...';
+    
+    // Show loading state
+    responseContainer.innerHTML = `
+        <div class="loading">
+            <div class="spinner"></div>
+            <p>🎤 Transcribing audio...</p>
+        </div>
+    `;
+    logContainer.innerHTML = '';
+    iterationCount.textContent = '';
+    
+    try {
+        // Create form data
+        const formData = new FormData();
+        formData.append('audio', audioBlob, 'recording.webm');
+        formData.append('allow_sudo', sudoCheckbox.checked);
+        
+        // Send to server
+        const response = await fetch(`${API_URL}/voice`, {
+            method: 'POST',
+            body: formData
+        });
+        
+        if (!response.ok) {
+            const errorData = await response.json().catch(() => ({}));
+            throw new Error(errorData.detail || `HTTP error! status: ${response.status}`);
+        }
+        
+        const data = await response.json();
+        
+        // Show transcribed text in input
+        if (data.transcribed_text) {
+            promptInput.value = data.transcribed_text;
+            
+            // Add transcription info to response
+            responseContainer.innerHTML = `
+                <div style="background: #1e293b; padding: 12px; border-radius: 8px; margin-bottom: 16px;">
+                    <strong>🎤 Transcribed:</strong> "${data.transcribed_text}"
+                </div>
+            ` + responseContainer.innerHTML;
+        }
+        
+        // Display response
+        displayResponse(data);
+        
+        // Reload history
+        loadHistory();
+        
+    } catch (error) {
+        console.error('Voice processing error:', error);
+        displayError('Voice processing failed: ' + error.message);
+    } finally {
+        isProcessing = false;
+        submitBtn.disabled = false;
+        voiceBtn.disabled = false;
+        submitBtn.textContent = '▶ Execute';
+    }
 }
