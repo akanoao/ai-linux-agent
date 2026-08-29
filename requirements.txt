@@ -10,3 +10,12 @@ sqlalchemy==2.0.23
 aiosqlite==0.19.0
 python-multipart==0.0.6
 sse-starlette==1.8.2
+
+# RAG dependencies
+langchain==0.1.0
+langchain-community==0.0.13
+langchain-core==0.1.10
+langchain-huggingface==0.0.1
+sentence-transformers==2.2.2
+faiss-cpu==1.7.4
+pypdf==3.17.4

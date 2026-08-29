@@ -79,28 +79,44 @@ def search_files(pattern: str, directory: str = ".") -> str:
         if not search_dir.is_dir():
             return f"Path is not a directory: {directory}"
         
-        # Search for files
-        matches = []
-        search_pattern = str(search_dir / pattern)
+        # Search for files using a set to avoid duplicates
+        matches_set = set()
         
-        for file_path in glob.glob(search_pattern, recursive=True):
-            matches.append(file_path)
+        # Search in current directory level
+        search_pattern = str(search_dir / pattern)
+        for file_path in glob.glob(search_pattern, recursive=False):
+            matches_set.add(file_path)
         
         # Also search recursively with **
         recursive_pattern = str(search_dir / "**" / pattern)
         for file_path in glob.glob(recursive_pattern, recursive=True):
-            if file_path not in matches:
-                matches.append(file_path)
+            matches_set.add(file_path)
         
-        if not matches:
+        if not matches_set:
             return f"No files found matching pattern '{pattern}' in {directory}"
         
-        # Limit results
-        if len(matches) > 50:
-            matches = matches[:50]
-            return "\n".join(matches) + f"\n... ({len(matches)} more files not shown)"
+        # Convert to sorted list and add type indicators
+        formatted_matches = []
+        for file_path in sorted(matches_set):
+            path_obj = Path(file_path)
+            if path_obj.is_dir():
+                formatted_matches.append(f"DIR:  {file_path}")
+            else:
+                formatted_matches.append(f"FILE: {file_path}")
         
-        return "\n".join(matches)
+        total_count = len(formatted_matches)
+        
+        # Limit results
+        if total_count > 50:
+            limited_matches = formatted_matches[:50]
+            result = "\n".join(limited_matches)
+            result += f"\n\n... and {total_count - 50} more results not shown"
+            result += f"\nTotal found: {total_count} items"
+            return result
+        
+        result = "\n".join(formatted_matches)
+        result += f"\n\nTotal found: {total_count} item{'s' if total_count != 1 else ''}"
+        return result
     except Exception as e:
         return f"Error searching files: {str(e)}"
 

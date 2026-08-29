@@ -1,0 +1,50 @@
+AI Linux Agent Documentation
+
+Overview:
+The AI Linux Agent is a powerful voice-enabled AI assistant designed for Linux systems. 
+It integrates with Ollama for local LLM inference and provides a comprehensive set of 
+tools for system interaction, file management, and task automation.
+
+Key Features:
+1. Voice Input/Output: Uses Whisper for speech-to-text and Piper for text-to-speech
+2. Tool Calling: Supports function calling for executing system commands
+3. Memory System: Maintains conversation context and user preferences
+4. Web Interface: Provides a modern web UI for interaction
+5. RAG Support: Document-based question answering with vector search
+
+Installation:
+The agent requires Python 3.8+ and Ollama. Install dependencies using:
+pip install -r requirements.txt
+
+Make sure Ollama is running with the qwen2.5:1.5b-instruct model:
+ollama run qwen2.5:1.5b-instruct
+
+Usage:
+Start the agent server:
+python -m runtime.main
+
+For voice-enabled mode:
+./start_with_voice.sh
+
+Access the web interface at http://localhost:8000
+
+RAG System:
+The RAG (Retrieval-Augmented Generation) system allows the agent to answer questions
+based on your documents. It uses FAISS for vector storage and HuggingFace embeddings
+for semantic search.
+
+To ingest documents:
+python cli/ragctl.py ingest /path/to/documents -o ./vectorstore
+
+To query the knowledge base:
+python cli/ragctl.py query --use-llm --show-sources
+
+Architecture:
+- runtime/: Core agent logic and LLM integration
+- cli/: Command-line tools for agent management
+- webui/: Web interface components
+- service/: Systemd service configuration
+
+Security:
+The agent includes policy guards to prevent dangerous operations. All system commands
+are validated before execution. User confirmation is required for sensitive operations.

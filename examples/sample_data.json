@@ -1,0 +1,27 @@
+[
+  {
+    "text": "Python is a high-level, interpreted programming language known for its simplicity and readability. It supports multiple programming paradigms including procedural, object-oriented, and functional programming.",
+    "category": "programming",
+    "language": "python"
+  },
+  {
+    "text": "Linux is an open-source operating system kernel first released by Linus Torvalds in 1991. It powers millions of servers, desktops, and embedded systems worldwide.",
+    "category": "operating_systems",
+    "topic": "linux"
+  },
+  {
+    "text": "Machine learning is a subset of artificial intelligence that enables systems to learn and improve from experience without being explicitly programmed. It uses algorithms to identify patterns in data.",
+    "category": "ai",
+    "topic": "machine_learning"
+  },
+  {
+    "text": "Docker is a platform for developing, shipping, and running applications in containers. Containers package software with all dependencies, ensuring consistency across environments.",
+    "category": "devops",
+    "tool": "docker"
+  },
+  {
+    "text": "FastAPI is a modern, fast web framework for building APIs with Python. It provides automatic API documentation, data validation, and async support out of the box.",
+    "category": "web_frameworks",
+    "language": "python"
+  }
+]

@@ -1,5 +1,5 @@
 """Tool registry and base classes."""
-from typing import Dict, Callable, Any, List
+from typing import Dict, Callable, Any, List, Optional, Tuple
 from pydantic import BaseModel
 import inspect
 
@@ -9,6 +9,7 @@ class ToolSchema(BaseModel):
     name: str
     description: str
     parameters: Dict[str, Any]
+    examples: Optional[List[Dict[str, Any]]] = None
 
 
 class ToolRegistry:
@@ -18,14 +19,24 @@ class ToolRegistry:
         self._tools: Dict[str, Callable] = {}
         self._schemas: Dict[str, ToolSchema] = {}
     
-    def register(self, func: Callable, description: str):
-        """Register a tool function with its schema."""
+    def register(self, func: Callable, description: str,
+                 parameter_descriptions: Optional[Dict[str, str]] = None,
+                 examples: Optional[List[Dict[str, Any]]] = None):
+        """Register a tool function with enhanced schema.
+        
+        Args:
+            func: The tool function to register
+            description: Detailed description of what the tool does
+            parameter_descriptions: Dict mapping parameter names to descriptions
+            examples: List of example calls with descriptions
+        """
         name = func.__name__
         self._tools[name] = func
         
-        # Extract Pydantic model from function signature
+        # Extract function signature
         sig = inspect.signature(func)
         params = {}
+        required_params = []
         
         for param_name, param in sig.parameters.items():
             if param_name == 'self':
@@ -46,10 +57,22 @@ class ToolRegistry:
             }
             
             json_type = type_map.get(param_type, "string")
+            
+            # Get custom description or generate default
+            param_desc = "No description"
+            if parameter_descriptions and param_name in parameter_descriptions:
+                param_desc = parameter_descriptions[param_name]
+            else:
+                param_desc = f"Parameter: {param_name}"
+            
             params[param_name] = {
                 "type": json_type,
-                "description": f"Parameter {param_name}"
+                "description": param_desc
             }
+            
+            # Check if parameter is required (no default value)
+            if param.default == inspect.Parameter.empty:
+                required_params.append(param_name)
         
         schema = ToolSchema(
             name=name,
@@ -57,8 +80,9 @@ class ToolRegistry:
             parameters={
                 "type": "object",
                 "properties": params,
-                "required": list(params.keys())
-            }
+                "required": required_params
+            },
+            examples=examples
         )
         
         self._schemas[name] = schema
@@ -75,13 +99,23 @@ class ToolRegistry:
         """Get all tool schemas in OpenAI format."""
         schemas = []
         for schema in self._schemas.values():
+            function_def = {
+                "name": schema.name,
+                "description": schema.description,
+                "parameters": schema.parameters
+            }
+            
+            # Add examples to description if available
+            if schema.examples:
+                examples_text = "\n\nExamples:\n"
+                for i, ex in enumerate(schema.examples[:3], 1):  # Limit to 3 examples
+                    if "description" in ex:
+                        examples_text += f"{i}. {ex['description']}\n"
+                function_def["description"] += examples_text
+            
             schemas.append({
                 "type": "function",
-                "function": {
-                    "name": schema.name,
-                    "description": schema.description,
-                    "parameters": schema.parameters
-                }
+                "function": function_def
             })
         return schemas
     

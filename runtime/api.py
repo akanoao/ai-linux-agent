@@ -19,6 +19,8 @@ from .agent import Agent
 class PromptRequest(BaseModel):
     prompt: str
     allow_sudo: bool = False
+    use_rag: bool = True  # Enable RAG by default for better command understanding
+    disable_file_tools: bool = False  # Enable file tools
 
 
 class PromptResponse(BaseModel):
@@ -73,6 +75,19 @@ async def startup_event():
     # Check LLM connection
     if not llm_client.check_connection():
         print("WARNING: Cannot connect to Ollama. Make sure it's running on http://localhost:11434")
+    
+    # Try to enable RAG if vectorstore exists
+    from pathlib import Path
+    default_vectorstore = Path("./vectorstore")
+    if default_vectorstore.exists():
+        try:
+            llm_client.enable_rag(str(default_vectorstore))
+            print(f"✓ RAG enabled with vectorstore: {default_vectorstore}")
+        except Exception as e:
+            print(f"WARNING: Could not enable RAG: {str(e)}")
+    else:
+        print(f"INFO: No vectorstore found at {default_vectorstore}. RAG disabled.")
+        print("      To enable RAG, run: python cli/ragctl.py ingest <documents>")
 
 
 @app.on_event("shutdown")
@@ -118,12 +133,26 @@ async def process_prompt(request: PromptRequest):
     if not database:
         raise HTTPException(status_code=503, detail="Database not initialized")
     
+    # Create a temporary LLM client for this request if RAG setting differs
+    request_llm_client = llm_client
+    if not request.use_rag and llm_client.is_rag_enabled():
+        # Create a new client without RAG for this request
+        request_llm_client = LLMClient(
+            base_url=llm_client.base_url,
+            model=llm_client.model
+        )
+    
     # Create agent with policy guard
     policy_guard = PolicyGuard(allow_sudo=request.allow_sudo)
-    agent = Agent(llm_client, policy_guard, database)
+    agent = Agent(
+        request_llm_client, 
+        policy_guard, 
+        database,
+        disable_file_tools=request.disable_file_tools
+    )
     
-    # Process task
-    result = agent.process_task(request.prompt)
+    # Process task with increased iterations
+    result = agent.process_task(request.prompt, max_iterations=15)
     
     return PromptResponse(**result)
 

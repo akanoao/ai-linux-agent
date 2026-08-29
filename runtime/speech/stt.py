@@ -6,7 +6,7 @@ import os
 class SpeechToText:
     """Speech-to-Text transcription using faster-whisper."""
     
-    def __init__(self, model_size: str = "distil-medium.en"):
+    def __init__(self, model_size: str = "distil-small.en"):
         """
         Initialize STT with faster-whisper.
         
@@ -34,7 +34,7 @@ class SpeechToText:
             self.model = WhisperModel(
                 self.model_size,
                 device="cpu",
-                compute_type="float16int8"
+                compute_type="int8"
             )
             self._initialized = True
         except ImportError:

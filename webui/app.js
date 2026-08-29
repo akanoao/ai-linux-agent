@@ -106,7 +106,9 @@ async function handleSubmit() {
             },
             body: JSON.stringify({
                 prompt: prompt,
-                allow_sudo: sudoCheckbox.checked
+                allow_sudo: sudoCheckbox.checked,
+                use_rag: true,
+                disable_file_tools: false
             })
         });
         
