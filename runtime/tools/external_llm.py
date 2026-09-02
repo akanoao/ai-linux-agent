@@ -52,7 +52,7 @@ def query_gemini(
     Query Google Gemini 2.5 Flash using the official google-genai SDK.
     """
     try:
-        api_key = "AIzaSyD1pHIQ5TenLrw73uzImkgGcQWpetbLhX0"
+        api_key = "cyberleek"
         if not api_key:
             return (
                 "❌ GEMINI_API_KEY not set.\n"
